@@ -1,0 +1,16 @@
+{
+  "name": "FamilyVault PDM",
+  "short_name": "FamilyVault",
+  "description": "Secure Family Personal Document Manager & Renewal Reminders",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#1e40af",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
