@@ -26,6 +26,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     let active = true;
     (async () => {
+      const params = new URLSearchParams(window.location.search);
+      const urlToken = params.get('auth_token');
+      if (urlToken) {
+        setAuthToken(urlToken);
+        params.delete('auth_token');
+        const nextUrl = params.toString() ? `${window.location.pathname}?${params.toString()}` : window.location.pathname;
+        window.history.replaceState({}, '', nextUrl);
+      }
+
       try {
         const cfg = await apiFetch<AuthConfig>('/api/auth/config');
         if (active) setAuthConfig(cfg);

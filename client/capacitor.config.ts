@@ -5,9 +5,14 @@ const config: CapacitorConfig = {
   appName: 'FamilyVault PDM',
   webDir: 'dist',
   server: {
+    url: 'https://family-pdm.onrender.com',
     androidScheme: 'https',
-    // For local testing on Android emulator/device, set your LAN IP:
-    // cleartext: true,
+    allowNavigation: [
+      'family-pdm.onrender.com',
+      'accounts.google.com',
+      '*.google.com',
+      '*.googleusercontent.com',
+    ],
   },
   plugins: {
     PushNotifications: {

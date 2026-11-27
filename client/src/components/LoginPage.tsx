@@ -1,14 +1,20 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { Capacitor } from '@capacitor/core';
 import { ShieldCheck, Server, AlertCircle, Sparkles } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { getApiBaseUrl, setApiBaseUrl } from '../lib/api';
+import { buildApiUrl, getApiBaseUrl, setApiBaseUrl } from '../lib/api';
 
 declare global {
   interface Window {
     google?: {
       accounts: {
         id: {
-          initialize: (cfg: { client_id: string; callback: (resp: { credential: string }) => void }) => void;
+          initialize: (cfg: {
+            client_id: string;
+            ux_mode?: 'popup' | 'redirect';
+            login_uri?: string;
+            callback?: (resp: { credential: string }) => void;
+          }) => void;
           renderButton: (el: HTMLElement, opts: Record<string, unknown>) => void;
         };
       };
@@ -18,7 +24,16 @@ declare global {
 
 export function LoginPage() {
   const { authConfig, loginWithGoogleCredential, loginDemo } = useAuth();
-  const [error, setError] = useState('');
+  const [error, setError] = useState(() => {
+    const params = new URLSearchParams(window.location.search);
+    const authErr = params.get('auth_error') || '';
+    if (authErr) {
+      params.delete('auth_error');
+      const nextUrl = params.toString() ? `${window.location.pathname}?${params.toString()}` : window.location.pathname;
+      window.history.replaceState({}, '', nextUrl);
+    }
+    return authErr;
+  });
   const [busy, setBusy] = useState(false);
   const [showServerConfig, setShowServerConfig] = useState(false);
   const [serverUrl, setServerUrl] = useState(getApiBaseUrl());
@@ -27,21 +42,33 @@ export function LoginPage() {
   useEffect(() => {
     if (!authConfig.googleClientId || !googleBtnRef.current) return;
 
+    const useRedirect = Capacitor.isNativePlatform() || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
     const initGoogle = () => {
       if (!window.google?.accounts?.id || !googleBtnRef.current) return false;
       window.google.accounts.id.initialize({
         client_id: authConfig.googleClientId,
-        callback: async (response) => {
-          setError('');
-          setBusy(true);
-          try {
-            await loginWithGoogleCredential(response.credential);
-          } catch (err) {
-            setError((err as Error).message);
-          } finally {
-            setBusy(false);
-          }
-        },
+        ux_mode: useRedirect ? 'redirect' : 'popup',
+        ...(useRedirect
+          ? {
+              login_uri: (() => {
+                const p = buildApiUrl('/api/auth/google/redirect');
+                return p.startsWith('http') ? p : `${window.location.origin}${p}`;
+              })(),
+            }
+          : {
+              callback: async (response) => {
+                setError('');
+                setBusy(true);
+                try {
+                  await loginWithGoogleCredential(response.credential);
+                } catch (err) {
+                  setError((err as Error).message);
+                } finally {
+                  setBusy(false);
+                }
+              },
+            }),
       });
       googleBtnRef.current.innerHTML = '';
       window.google.accounts.id.renderButton(googleBtnRef.current, {
