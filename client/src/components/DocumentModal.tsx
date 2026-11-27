@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, Upload, BellRing } from 'lucide-react';
+import { X, Upload, BellRing, Sparkles, Loader2 } from 'lucide-react';
 import { apiFetch } from '../lib/api';
 import {
   DOCUMENT_CATEGORIES,
@@ -41,8 +41,68 @@ export function DocumentModal({
   const [details, setDetails] = useState<Record<string, string>>(editingDoc?.details || {});
   const [notes, setNotes] = useState(editingDoc?.notes || '');
   const [files, setFiles] = useState<FileList | null>(null);
+  const [scanning, setScanning] = useState(false);
+  const [scanMsg, setScanMsg] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+
+  const handleScanFile = async (fileToScan: File) => {
+    setError('');
+    setScanMsg('');
+    setScanning(true);
+    try {
+      const formData = new FormData();
+      formData.append('file', fileToScan);
+      formData.append('category', category);
+
+      const res = await apiFetch<{
+        extracted: {
+          category?: string;
+          title?: string;
+          document_number?: string;
+          issue_date?: string;
+          expiry_date?: string;
+          details?: Record<string, string>;
+          notes?: string;
+        };
+      }>('/api/documents/scan', {
+        method: 'POST',
+        body: formData,
+      });
+
+      const ext = res.extracted;
+      if (ext.category && DOCUMENT_CATEGORIES.some((c) => c.id === ext.category)) {
+        setCategory(ext.category);
+      }
+      if (ext.title) setTitle(ext.title);
+      if (ext.document_number) setDocumentNumber(ext.document_number);
+      if (ext.issue_date) setIssueDate(ext.issue_date);
+      if (ext.expiry_date) setExpiryDate(ext.expiry_date);
+      if (ext.details) {
+        setDetails((prev) => {
+          const merged = { ...prev };
+          for (const [k, v] of Object.entries(ext.details || {})) {
+            if (v) merged[k] = v;
+          }
+          return merged;
+        });
+      }
+      if (ext.notes) setNotes((prev) => (prev ? `${prev}\n${ext.notes}` : ext.notes || ''));
+
+      // Also keep the scanned file queued for upload if user hasn't picked files yet
+      if (!files || files.length === 0) {
+        const dt = new DataTransfer();
+        dt.items.add(fileToScan);
+        setFiles(dt.files);
+      }
+
+      setScanMsg('Fields autofilled from document! Review and fill any remaining empty fields manually.');
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setScanning(false);
+    }
+  };
 
   const schema = getCategorySchema(category);
 
@@ -125,6 +185,49 @@ export function DocumentModal({
           {error && (
             <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">{error}</div>
           )}
+
+          {scanMsg && (
+            <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm">
+              {scanMsg}
+            </div>
+          )}
+
+          {/* Gemini AI Scan & Autofill Banner */}
+          <div className="bg-gradient-to-r from-indigo-50 to-blue-50 rounded-xl p-3.5 border border-indigo-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-start gap-2.5">
+              <Sparkles className="w-5 h-5 text-indigo-600 shrink-0 mt-0.5" />
+              <div>
+                <p className="text-xs font-bold text-indigo-950">Scan &amp; Autofill with Gemini AI</p>
+                <p className="text-[11px] text-indigo-700">
+                  Upload a photo or PDF (Passport, Licence, Policy, Doctor&apos;s Prescription) to autofill fields.
+                </p>
+              </div>
+            </div>
+            <label className="shrink-0 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer">
+              {scanning ? (
+                <>
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  Scanning...
+                </>
+              ) : (
+                <>
+                  <Sparkles className="w-3.5 h-3.5" />
+                  Scan Document
+                </>
+              )}
+              <input
+                type="file"
+                accept="image/*,.pdf"
+                disabled={scanning}
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  if (f) handleScanFile(f);
+                  e.target.value = '';
+                }}
+                className="hidden"
+              />
+            </label>
+          </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>

@@ -2,6 +2,7 @@ import { Router } from 'express';
 import multer from 'multer';
 import { dbAll, dbGet, dbRun } from '../db.js';
 import { requireAuth } from '../middleware/auth.js';
+import { isGeminiEnabled, scanDocumentWithGemini } from '../services/geminiService.js';
 import { deleteStoredFile, getFileStream, saveUploadedFile } from '../services/storageService.js';
 
 const router = Router();
@@ -98,6 +99,30 @@ router.get('/', async (req, res) => {
   );
 
   res.json({ documents: await hydrateDocuments(rows) });
+});
+
+router.get('/scan-status', (_req, res) => {
+  res.json({ enabled: isGeminiEnabled() });
+});
+
+router.post('/scan', upload.single('file'), async (req, res) => {
+  try {
+    if (!isGeminiEnabled()) {
+      res.status(400).json({ error: 'Gemini AI scanning is not configured (missing GEMINI_API_KEY on server).' });
+      return;
+    }
+    const file = req.file;
+    if (!file) {
+      res.status(400).json({ error: 'Please select an image or PDF file to scan.' });
+      return;
+    }
+    const preferredCategory = typeof req.body?.category === 'string' ? req.body.category : undefined;
+    const extracted = await scanDocumentWithGemini(file.buffer, file.mimetype, preferredCategory);
+    res.json({ extracted });
+  } catch (err) {
+    console.error('[Gemini Scan] Error:', err);
+    res.status(500).json({ error: (err as Error).message || 'Failed to scan document' });
+  }
 });
 
 router.get('/:id', async (req, res) => {
