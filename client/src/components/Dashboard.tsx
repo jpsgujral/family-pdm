@@ -15,6 +15,20 @@ interface DashboardProps {
   onViewAllDocuments: () => void;
 }
 
+const QUICK_ADD_STYLES: Record<string, string> = {
+  blue: 'bg-gradient-to-br from-blue-50 to-blue-100/80 border-blue-200 hover:border-blue-400 text-blue-900',
+  indigo: 'bg-gradient-to-br from-indigo-50 to-indigo-100/80 border-indigo-200 hover:border-indigo-400 text-indigo-900',
+  amber: 'bg-gradient-to-br from-amber-50 to-amber-100/80 border-amber-200 hover:border-amber-400 text-amber-900',
+  emerald: 'bg-gradient-to-br from-emerald-50 to-emerald-100/80 border-emerald-200 hover:border-emerald-400 text-emerald-900',
+  teal: 'bg-gradient-to-br from-teal-50 to-teal-100/80 border-teal-200 hover:border-teal-400 text-teal-900',
+  orange: 'bg-gradient-to-br from-orange-50 to-orange-100/80 border-orange-200 hover:border-orange-400 text-orange-900',
+  violet: 'bg-gradient-to-br from-violet-50 to-violet-100/80 border-violet-200 hover:border-violet-400 text-violet-900',
+  sky: 'bg-gradient-to-br from-sky-50 to-sky-100/80 border-sky-200 hover:border-sky-400 text-sky-900',
+  rose: 'bg-gradient-to-br from-rose-50 to-rose-100/80 border-rose-200 hover:border-rose-400 text-rose-900',
+  cyan: 'bg-gradient-to-br from-cyan-50 to-cyan-100/80 border-cyan-200 hover:border-cyan-400 text-cyan-900',
+  slate: 'bg-gradient-to-br from-slate-100 to-slate-200/70 border-slate-300 hover:border-slate-400 text-slate-900',
+};
+
 export function Dashboard({
   documents,
   members,
@@ -184,23 +198,26 @@ export function Dashboard({
       <section className="space-y-3">
         <h3 className="font-semibold text-slate-900 text-sm">Quick Add Document</h3>
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5">
-          {DOCUMENT_CATEGORIES.map((cat) => (
-            <button
-              key={cat.id}
-              onClick={() => onQuickAddCategory(cat.id)}
-              className="p-3 bg-white hover:bg-blue-50 border border-slate-200 hover:border-blue-300 rounded-xl text-left transition group cursor-pointer"
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-slate-800 group-hover:text-blue-700 line-clamp-1">
-                  {cat.label}
-                </span>
-                <Plus className="w-3.5 h-3.5 text-slate-400 group-hover:text-blue-600 shrink-0" />
-              </div>
-              <p className="text-[11px] text-slate-400 mt-1">
-                {cat.hasExpiry ? `Default ${cat.defaultReminderDays}d alert` : 'No expiry'}
-              </p>
-            </button>
-          ))}
+          {DOCUMENT_CATEGORIES.map((cat) => {
+            const tileStyle = QUICK_ADD_STYLES[cat.color] || QUICK_ADD_STYLES.slate;
+            return (
+              <button
+                key={cat.id}
+                onClick={() => onQuickAddCategory(cat.id)}
+                className={`p-3.5 border rounded-2xl text-left transition shadow-2xs hover:shadow-md group cursor-pointer ${tileStyle}`}
+              >
+                <div className="flex items-center justify-between gap-1.5">
+                  <span className="text-xs font-bold line-clamp-1">{cat.label}</span>
+                  <span className="w-5 h-5 rounded-full bg-white/80 flex items-center justify-center shrink-0 shadow-2xs">
+                    <Plus className="w-3.5 h-3.5" />
+                  </span>
+                </div>
+                <p className="text-[11px] opacity-75 mt-1.5 font-medium">
+                  {cat.hasExpiry ? `Default ${cat.defaultReminderDays}d alert` : 'No expiry'}
+                </p>
+              </button>
+            );
+          })}
         </div>
       </section>
     </div>
