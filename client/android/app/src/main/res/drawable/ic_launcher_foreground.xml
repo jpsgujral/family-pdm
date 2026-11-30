@@ -3,20 +3,35 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Outer Blue Shield -->
+    <!-- Soft outer glow ring -->
     <path
-        android:fillColor="#3B82F6"
-        android:pathData="M54,23L27,35V53C27,70 38.6,85.5 54,89C69.4,85.5 81,70 81,53V35L54,23Z" />
-    <!-- Inner Light Shield -->
+        android:fillColor="#2563EB"
+        android:pathData="M54,54m-34,0a34,34 0,1 1,68 0a34,34 0,1 1,-68 0" />
+    <!-- Document Card Back -->
+    <path
+        android:fillColor="#93C5FD"
+        android:pathData="M36,30L60,30L70,40L70,74C70,76.2 68.2,78 66,78L36,78C33.8,78 32,76.2 32,74L32,34C32,31.8 33.8,30 36,30Z" />
+    <!-- Folded Corner -->
+    <path
+        android:fillColor="#60A5FA"
+        android:pathData="M60,30L60,40L70,40Z" />
+    <!-- Document Lines -->
     <path
         android:fillColor="#EFF6FF"
-        android:pathData="M54,29L33,38.5V53C33,66.7 42.1,79.2 54,82.4C65.9,79.2 75,66.7 75,53V38.5L54,29Z" />
-    <!-- Checkmark -->
+        android:pathData="M39,46L59,46L59,49.5L39,49.5Z" />
+    <path
+        android:fillColor="#EFF6FF"
+        android:pathData="M39,53L54,53L54,56.5L39,56.5Z" />
+    <!-- Emerald Security Shield Badge (Bottom Right) -->
+    <path
+        android:fillColor="#10B981"
+        android:pathData="M64,51L51,56.5V65C51,73.5 56.5,81.2 64,83.5C71.5,81.2 77,73.5 77,65V56.5L64,51Z" />
+    <!-- White Checkmark inside Shield -->
     <path
         android:fillColor="#00000000"
-        android:pathData="M45.5,54L51.5,60L63.5,47.5"
-        android:strokeWidth="5.5"
-        android:strokeColor="#1E40AF"
+        android:pathData="M58.5,67L62.5,71L70,63"
+        android:strokeWidth="3.5"
+        android:strokeColor="#FFFFFF"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
 </vector>
