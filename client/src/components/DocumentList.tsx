@@ -15,6 +15,20 @@ interface DocumentListProps {
   onAddDocument: () => void;
 }
 
+const CATEGORY_COLOR_STYLES: Record<string, { badge: string; border: string }> = {
+  blue: { badge: 'bg-blue-100 text-blue-800', border: 'border-l-4 border-l-blue-500' },
+  indigo: { badge: 'bg-indigo-100 text-indigo-800', border: 'border-l-4 border-l-indigo-500' },
+  amber: { badge: 'bg-amber-100 text-amber-800', border: 'border-l-4 border-l-amber-500' },
+  emerald: { badge: 'bg-emerald-100 text-emerald-800', border: 'border-l-4 border-l-emerald-500' },
+  teal: { badge: 'bg-teal-100 text-teal-800', border: 'border-l-4 border-l-teal-500' },
+  orange: { badge: 'bg-orange-100 text-orange-800', border: 'border-l-4 border-l-orange-500' },
+  violet: { badge: 'bg-violet-100 text-violet-800', border: 'border-l-4 border-l-violet-500' },
+  sky: { badge: 'bg-sky-100 text-sky-800', border: 'border-l-4 border-l-sky-500' },
+  rose: { badge: 'bg-rose-100 text-rose-800', border: 'border-l-4 border-l-rose-500' },
+  cyan: { badge: 'bg-cyan-100 text-cyan-800', border: 'border-l-4 border-l-cyan-500' },
+  slate: { badge: 'bg-slate-200 text-slate-800', border: 'border-l-4 border-l-slate-500' },
+};
+
 export function DocumentList({ documents, members, onSelectDocument, onAddDocument }: DocumentListProps) {
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('all');
@@ -126,6 +140,7 @@ export function DocumentList({ documents, members, onSelectDocument, onAddDocume
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
           {filtered.map((doc) => {
             const schema = getCategorySchema(doc.category);
+            const catStyle = CATEGORY_COLOR_STYLES[schema.color] || CATEGORY_COLOR_STYLES.slate;
             const days = getDaysUntil(doc.expiry_date);
             const isExpired = days !== null && days < 0;
             const isDueSoon = days !== null && days >= 0 && days <= (doc.reminder_days_before || 30);
@@ -134,11 +149,11 @@ export function DocumentList({ documents, members, onSelectDocument, onAddDocume
               <button
                 key={doc.id}
                 onClick={() => onSelectDocument(doc)}
-                className="text-left bg-white hover:border-blue-300 border border-slate-200 rounded-2xl p-4 shadow-sm transition flex flex-col justify-between gap-3 cursor-pointer"
+                className={`text-left bg-white hover:shadow-md border border-slate-200 ${catStyle.border} rounded-2xl p-4 shadow-sm transition flex flex-col justify-between gap-3 cursor-pointer`}
               >
                 <div className="space-y-2">
                   <div className="flex items-start justify-between gap-2">
-                    <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700">
+                    <span className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${catStyle.badge}`}>
                       {schema.label}
                     </span>
                     {days !== null && (

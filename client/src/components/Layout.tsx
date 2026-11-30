@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Capacitor } from '@capacitor/core';
 import {
   LayoutDashboard,
   FileText,
@@ -26,6 +27,7 @@ interface LayoutProps {
 export function Layout({ activeTab, onTabChange, unreadCount, onAddDocument, children }: LayoutProps) {
   const { user, logout } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
+  const isNative = Capacitor.isNativePlatform();
 
   const navItems: Array<{ id: NavTab; label: string; icon: React.ComponentType<{ className?: string }>; badge?: number }> = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -41,15 +43,19 @@ export function Layout({ activeTab, onTabChange, unreadCount, onAddDocument, chi
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/50 to-indigo-50/50 flex flex-col">
       {/* Unified Top Bar (Desktop & Mobile) */}
-      <header className="sticky top-0 z-30 bg-white border-b border-slate-200 px-4 sm:px-6 py-3 flex items-center justify-between shadow-2xs">
+      <header
+        className={`sticky top-0 z-30 bg-gradient-to-r from-blue-700 via-indigo-700 to-violet-700 text-white px-4 sm:px-6 pb-3 flex items-center justify-between shadow-md ${
+          isNative ? 'pt-[max(env(safe-area-inset-top),2.25rem)]' : 'pt-[max(env(safe-area-inset-top),0.75rem)]'
+        }`}
+      >
         <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={() => setMenuOpen(true)}
             aria-label="Open menu"
-            className="p-2 -ml-2 rounded-xl text-slate-700 hover:bg-slate-100 active:bg-slate-200 transition cursor-pointer"
+            className="p-2 -ml-2 rounded-xl text-white/90 hover:bg-white/15 active:bg-white/25 transition cursor-pointer"
           >
             <Menu className="w-6 h-6" />
           </button>
@@ -59,12 +65,12 @@ export function Layout({ activeTab, onTabChange, unreadCount, onAddDocument, chi
             onClick={() => handleSelectTab('dashboard')}
             className="flex items-center gap-2.5 cursor-pointer"
           >
-            <div className="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-white/20 backdrop-blur-xs border border-white/25 flex items-center justify-center shrink-0">
               <ShieldCheck className="w-5 h-5 text-white" />
             </div>
             <div className="text-left">
-              <span className="font-bold text-slate-900 text-base block leading-tight">FamilyVault</span>
-              <span className="text-[11px] text-slate-400 hidden sm:block leading-tight">
+              <span className="font-bold text-white text-base block leading-tight">FamilyVault</span>
+              <span className="text-[11px] text-blue-100 hidden sm:block leading-tight">
                 Personal Document Manager
               </span>
             </div>
@@ -75,7 +81,7 @@ export function Layout({ activeTab, onTabChange, unreadCount, onAddDocument, chi
           <button
             type="button"
             onClick={onAddDocument}
-            className="px-3 sm:px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition cursor-pointer"
+            className="px-3 sm:px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 shadow-sm transition cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span className="hidden sm:inline">Add Document</span>
@@ -86,11 +92,11 @@ export function Layout({ activeTab, onTabChange, unreadCount, onAddDocument, chi
             type="button"
             onClick={() => handleSelectTab('notifications')}
             aria-label="Notifications"
-            className="relative p-2 rounded-xl text-slate-600 hover:bg-slate-100 cursor-pointer"
+            className="relative p-2 rounded-xl text-white/90 hover:bg-white/15 cursor-pointer"
           >
             <Bell className="w-5 h-5" />
             {unreadCount > 0 && (
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-red-500" />
+              <span className="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-amber-400 ring-2 ring-indigo-700" />
             )}
           </button>
 
@@ -98,7 +104,7 @@ export function Layout({ activeTab, onTabChange, unreadCount, onAddDocument, chi
             type="button"
             onClick={logout}
             title="Sign out"
-            className="p-2 rounded-xl text-slate-500 hover:bg-slate-100 cursor-pointer"
+            className="p-2 rounded-xl text-white/80 hover:bg-white/15 cursor-pointer"
           >
             <LogOut className="w-5 h-5" />
           </button>
@@ -113,7 +119,11 @@ export function Layout({ activeTab, onTabChange, unreadCount, onAddDocument, chi
             onClick={() => setMenuOpen(false)}
           />
 
-          <aside className="relative z-10 w-72 max-w-[82vw] bg-slate-900 text-white flex flex-col h-full shadow-2xl">
+          <aside
+            className={`relative z-10 w-72 max-w-[82vw] bg-slate-900 text-white flex flex-col h-full shadow-2xl ${
+              isNative ? 'pt-[max(env(safe-area-inset-top),1.75rem)]' : ''
+            }`}
+          >
             <div className="p-5 flex items-center justify-between border-b border-slate-800">
               <div className="flex items-center gap-3 min-w-0">
                 <div className="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center shrink-0">

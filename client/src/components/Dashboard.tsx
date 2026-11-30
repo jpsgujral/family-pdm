@@ -61,36 +61,36 @@ export function Dashboard({
 
       {/* Stat Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-          <div className="flex items-center justify-between text-slate-500 text-xs font-medium">
+        <div className="bg-gradient-to-br from-blue-600 to-indigo-600 text-white rounded-2xl p-4 shadow-md shadow-blue-600/20">
+          <div className="flex items-center justify-between text-blue-100 text-xs font-medium">
             <span>Total Documents</span>
-            <FileText className="w-4 h-4 text-blue-600" />
+            <FileText className="w-4 h-4 text-white" />
           </div>
-          <p className="mt-2 text-2xl font-bold text-slate-900">{documents.length}</p>
+          <p className="mt-2 text-2xl font-bold">{documents.length}</p>
         </div>
 
-        <div className="bg-white rounded-2xl p-4 border border-amber-200 shadow-sm">
-          <div className="flex items-center justify-between text-amber-700 text-xs font-medium">
+        <div className="bg-gradient-to-br from-amber-500 to-orange-500 text-white rounded-2xl p-4 shadow-md shadow-amber-500/20">
+          <div className="flex items-center justify-between text-amber-50 text-xs font-medium">
             <span>Due for Renewal</span>
-            <CalendarClock className="w-4 h-4 text-amber-600" />
+            <CalendarClock className="w-4 h-4 text-white" />
           </div>
-          <p className="mt-2 text-2xl font-bold text-amber-700">{dueSoonDocs.length}</p>
+          <p className="mt-2 text-2xl font-bold">{dueSoonDocs.length}</p>
         </div>
 
-        <div className="bg-white rounded-2xl p-4 border border-red-200 shadow-sm">
-          <div className="flex items-center justify-between text-red-700 text-xs font-medium">
+        <div className="bg-gradient-to-br from-rose-500 to-red-600 text-white rounded-2xl p-4 shadow-md shadow-rose-500/20">
+          <div className="flex items-center justify-between text-rose-50 text-xs font-medium">
             <span>Expired</span>
-            <AlertTriangle className="w-4 h-4 text-red-600" />
+            <AlertTriangle className="w-4 h-4 text-white" />
           </div>
-          <p className="mt-2 text-2xl font-bold text-red-700">{expiredDocs.length}</p>
+          <p className="mt-2 text-2xl font-bold">{expiredDocs.length}</p>
         </div>
 
-        <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-          <div className="flex items-center justify-between text-slate-500 text-xs font-medium">
+        <div className="bg-gradient-to-br from-emerald-500 to-teal-600 text-white rounded-2xl p-4 shadow-md shadow-emerald-500/20">
+          <div className="flex items-center justify-between text-emerald-50 text-xs font-medium">
             <span>Family Profiles</span>
-            <Users className="w-4 h-4 text-indigo-600" />
+            <Users className="w-4 h-4 text-white" />
           </div>
-          <p className="mt-2 text-2xl font-bold text-slate-900">{members.length}</p>
+          <p className="mt-2 text-2xl font-bold">{members.length}</p>
         </div>
       </div>
 
