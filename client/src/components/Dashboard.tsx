@@ -27,6 +27,7 @@ const QUICK_ADD_STYLES: Record<string, string> = {
   rose: 'bg-gradient-to-br from-rose-50 to-rose-100/80 border-rose-200 hover:border-rose-400 text-rose-900',
   cyan: 'bg-gradient-to-br from-cyan-50 to-cyan-100/80 border-cyan-200 hover:border-cyan-400 text-cyan-900',
   purple: 'bg-gradient-to-br from-purple-50 to-purple-100/80 border-purple-200 hover:border-purple-400 text-purple-900',
+  pink: 'bg-gradient-to-br from-pink-50 to-pink-100/80 border-pink-200 hover:border-pink-400 text-pink-900',
   slate: 'bg-gradient-to-br from-slate-100 to-slate-200/70 border-slate-300 hover:border-slate-400 text-slate-900',
 };
 

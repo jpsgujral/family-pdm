@@ -8,7 +8,7 @@ interface FamilyMembersPageProps {
   onRefresh: () => void;
 }
 
-const RELATIONSHIPS = ['Self', 'Spouse', 'Child', 'Parent', 'Sibling', 'Vehicle / Asset', 'Other'];
+const RELATIONSHIPS = ['Self', 'Spouse', 'Child', 'Parent', 'Sibling', 'Company / Business', 'Vehicle / Asset', 'Other'];
 
 export function FamilyMembersPage({ members, onRefresh }: FamilyMembersPageProps) {
   const [name, setName] = useState('');

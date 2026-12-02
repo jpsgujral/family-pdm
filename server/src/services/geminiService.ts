@@ -23,7 +23,8 @@ Supported categories and their exact "details" keys:
 9. "property_lease": property_address, agreement_type ("Rental / Leave & License"|"Sale Deed"|"Property Tax"|"Home Insurance"|"Society NOC"), counterparty, monthly_rent_or_value
 10. "medical_prescription": record_type ("Doctor Prescription"|"Lab Report"|"Discharge Summary"|"Vaccination Record"|"Diagnostic Scan"|"Other"), doctor_name, hospital_clinic, specialization, diagnosis, medicines, patient_name
 11. "court_legal": matter_type ("Civil Case"|"Criminal Case"|"Consumer Court"|"Family / Matrimonial"|"Property / Rent Dispute"|"Cheque Bounce (NI Act 138)"|"Motor Accident Claim (MACT)"|"Legal Notice Received"|"Legal Notice Sent"|"Arbitration / Tribunal"|"Other"), court_or_authority, judge_or_bench, parties, case_stage ("Notice / Reply Pending"|"Filing / Admission"|"Summons / Service"|"Written Statement / Pleadings"|"Evidence / Cross-Examination"|"Arguments"|"Reserved for Order / Judgment"|"Disposed / Closed"|"Appeal"), advocate_name, advocate_contact, last_order_summary, action_required
-12. "warranty_other": item_or_service, provider, support_contact
+12. "company_legal": company_name, doc_type ("GST Registration Certificate"|"Company PAN Card"|"TAN Card"|"Certificate of Incorporation (COI)"|"MOA / AOA"|"Partnership Deed / LLP Agreement"|"MSME / Udyam Registration"|"Shop & Establishment / Trade License"|"IEC (Import Export Code)"|"FSSAI / ISO Certificate"|"Board Resolution / POA"|"Digital Signature (DSC)"|"Other Business Document"), entity_type ("Private Limited"|"LLP"|"Partnership Firm"|"Sole Proprietorship"|"OPC"|"HUF"|"Trust / Society"), gstin_or_pan, issuing_authority, authorized_signatory, registered_address, ca_or_cs_contact
+13. "warranty_other": item_or_service, provider, support_contact
 `;
 
 export function isGeminiEnabled(): boolean {
