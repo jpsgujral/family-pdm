@@ -10,6 +10,8 @@ import userRoutes from './routes/users.js';
 import familyRoutes from './routes/family.js';
 import documentRoutes from './routes/documents.js';
 import notificationRoutes from './routes/notifications.js';
+import { requireAuth } from './middleware/auth.js';
+import { registerSseClient } from './services/realtimeService.js';
 import { runReminderCheck } from './services/reminderService.js';
 
 const app = express();
@@ -26,6 +28,8 @@ app.use(express.urlencoded({ extended: false }));
 app.get('/api/health', (_req, res) => {
   res.json({ ok: true, timestamp: new Date().toISOString() });
 });
+
+app.get('/api/events', requireAuth, registerSseClient);
 
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);

@@ -3,6 +3,7 @@ import multer from 'multer';
 import { dbAll, dbGet, dbRun } from '../db.js';
 import { requireAuth } from '../middleware/auth.js';
 import { isGeminiEnabled, scanDocumentWithGemini } from '../services/geminiService.js';
+import { broadcastVaultUpdate } from '../services/realtimeService.js';
 import { deleteStoredFile, getFileStream, saveUploadedFile } from '../services/storageService.js';
 
 const router = Router();
@@ -205,6 +206,7 @@ router.post('/', async (req, res) => {
     [result.lastInsertRowid]
   );
 
+  broadcastVaultUpdate('documents');
   res.status(201).json({ document: (await hydrateDocuments(created ? [created] : []))[0] });
 });
 
@@ -293,6 +295,7 @@ router.put('/:id', async (req, res) => {
     [id]
   );
 
+  broadcastVaultUpdate('documents');
   res.json({ document: (await hydrateDocuments(updated ? [updated] : []))[0] });
 });
 
@@ -313,6 +316,7 @@ router.delete('/:id', async (req, res) => {
     await deleteStoredFile(att.stored_name);
   }
 
+  broadcastVaultUpdate('documents');
   res.json({ success: true });
 });
 
@@ -346,6 +350,7 @@ router.post('/:id/attachments', upload.array('files', 10), async (req, res) => {
     createdIds
   );
 
+  broadcastVaultUpdate('documents');
   res.status(201).json({ attachments });
 });
 
@@ -385,6 +390,7 @@ router.delete('/attachments/:attachmentId', async (req, res) => {
 
   await dbRun('DELETE FROM document_attachments WHERE id = ?', [attachmentId]);
   await deleteStoredFile(att.stored_name);
+  broadcastVaultUpdate('documents');
   res.json({ success: true });
 });
 

@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { dbAll, dbGet, dbRun } from '../db.js';
 import { requireAuth } from '../middleware/auth.js';
+import { broadcastVaultUpdate } from '../services/realtimeService.js';
 
 const router = Router();
 router.use(requireAuth);
@@ -30,6 +31,7 @@ router.post('/', async (req, res) => {
     [name.trim(), (relationship || 'Family').trim(), date_of_birth || '', notes || '']
   );
   const member = await dbGet('SELECT * FROM family_members WHERE id = ?', [result.lastInsertRowid]);
+  broadcastVaultUpdate('family_members');
   res.status(201).json({ member });
 });
 
@@ -54,6 +56,7 @@ router.put('/:id', async (req, res) => {
     return;
   }
   const member = await dbGet('SELECT * FROM family_members WHERE id = ?', [id]);
+  broadcastVaultUpdate('family_members');
   res.json({ member });
 });
 
@@ -69,6 +72,7 @@ router.delete('/:id', async (req, res) => {
     res.status(404).json({ error: 'Family member not found' });
     return;
   }
+  broadcastVaultUpdate('family_members');
   res.json({ success: true });
 });
 

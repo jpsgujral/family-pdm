@@ -11,6 +11,7 @@ import {
   ShieldCheck,
   Menu,
   X,
+  RefreshCw,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
@@ -21,13 +22,25 @@ interface LayoutProps {
   onTabChange: (tab: NavTab) => void;
   unreadCount: number;
   onAddDocument: () => void;
+  onRefresh?: () => Promise<void> | void;
   children: React.ReactNode;
 }
 
-export function Layout({ activeTab, onTabChange, unreadCount, onAddDocument, children }: LayoutProps) {
+export function Layout({ activeTab, onTabChange, unreadCount, onAddDocument, onRefresh, children }: LayoutProps) {
   const { user, logout } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const isNative = Capacitor.isNativePlatform();
+
+  const handleManualRefresh = async () => {
+    if (!onRefresh || refreshing) return;
+    setRefreshing(true);
+    try {
+      await onRefresh();
+    } finally {
+      setTimeout(() => setRefreshing(false), 400);
+    }
+  };
 
   const navItems: Array<{ id: NavTab; label: string; icon: React.ComponentType<{ className?: string }>; badge?: number }> = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -86,6 +99,16 @@ export function Layout({ activeTab, onTabChange, unreadCount, onAddDocument, chi
             <Plus className="w-4 h-4" />
             <span className="hidden sm:inline">Add Document</span>
             <span className="sm:hidden">Add</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleManualRefresh}
+            title="Sync now"
+            aria-label="Sync now"
+            className="p-2 rounded-xl text-white/90 hover:bg-white/15 cursor-pointer"
+          >
+            <RefreshCw className={`w-5 h-5 ${refreshing ? 'animate-spin' : ''}`} />
           </button>
 
           <button

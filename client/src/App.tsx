@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext';
-import { apiFetch } from './lib/api';
+import { apiFetch, buildApiUrl, getAuthToken } from './lib/api';
 import type { AppNotification, FamilyMember, PersonalDocument } from './types';
 import { LoginPage } from './components/LoginPage';
 import { Layout, type NavTab } from './components/Layout';
@@ -46,6 +46,37 @@ function VaultApp() {
     refreshData();
   }, [refreshData]);
 
+  // Real-time SSE sync + focus/visibility + 30s fallback polling
+  useEffect(() => {
+    if (!user) return;
+    const token = getAuthToken();
+    let es: EventSource | null = null;
+
+    if (token && typeof EventSource !== 'undefined') {
+      es = new EventSource(buildApiUrl(`/api/events?token=${encodeURIComponent(token)}`));
+      es.addEventListener('vault_updated', () => {
+        refreshData();
+      });
+    }
+
+    const handleResume = () => {
+      if (document.visibilityState === 'visible') {
+        refreshData();
+      }
+    };
+    window.addEventListener('focus', refreshData);
+    document.addEventListener('visibilitychange', handleResume);
+
+    const interval = setInterval(refreshData, 30000);
+
+    return () => {
+      es?.close();
+      window.removeEventListener('focus', refreshData);
+      document.removeEventListener('visibilitychange', handleResume);
+      clearInterval(interval);
+    };
+  }, [user, refreshData]);
+
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-50 text-slate-500 text-sm">
@@ -70,6 +101,7 @@ function VaultApp() {
       onTabChange={setActiveTab}
       unreadCount={unreadCount}
       onAddDocument={() => openNewDocModal()}
+      onRefresh={refreshData}
     >
       {activeTab === 'dashboard' && (
         <Dashboard
