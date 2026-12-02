@@ -74,6 +74,8 @@ export interface DocumentCategorySchema {
   label: string;
   defaultTitle: string;
   numberLabel: string;
+  issueLabel?: string;
+  expiryLabel?: string;
   hasExpiry: boolean;
   defaultReminderDays: number;
   color: string;
@@ -226,6 +228,8 @@ export const DOCUMENT_CATEGORIES: DocumentCategorySchema[] = [
     label: "Doctor's Prescription / Medical",
     defaultTitle: "Doctor's Prescription",
     numberLabel: 'Prescription / Case No.',
+    issueLabel: 'Visit / Prescription Date',
+    expiryLabel: 'Follow-up / Refill Date',
     hasExpiry: true,
     defaultReminderDays: 7,
     color: 'cyan',
@@ -237,6 +241,60 @@ export const DOCUMENT_CATEGORIES: DocumentCategorySchema[] = [
       { key: 'diagnosis', label: 'Diagnosis / Symptoms', placeholder: 'e.g. Viral fever, Annual checkup' },
       { key: 'medicines', label: 'Medicines & Dosage', placeholder: 'e.g. Tab Paracetamol 500mg SOS' },
       { key: 'patient_name', label: 'Patient Name', placeholder: 'Name printed on prescription' },
+    ],
+  },
+  {
+    id: 'court_legal',
+    label: 'Court Case / Legal Notice',
+    defaultTitle: 'Court Case / Legal Notice',
+    numberLabel: 'Case / CNR / Notice No.',
+    issueLabel: 'Filing / Notice Date',
+    expiryLabel: 'Next Hearing / Reply Due Date',
+    hasExpiry: true,
+    defaultReminderDays: 7,
+    color: 'purple',
+    fields: [
+      {
+        key: 'matter_type',
+        label: 'Matter Type',
+        type: 'select',
+        options: [
+          'Civil Case',
+          'Criminal Case',
+          'Consumer Court',
+          'Family / Matrimonial',
+          'Property / Rent Dispute',
+          'Cheque Bounce (NI Act 138)',
+          'Motor Accident Claim (MACT)',
+          'Legal Notice Received',
+          'Legal Notice Sent',
+          'Arbitration / Tribunal',
+          'Other',
+        ],
+      },
+      { key: 'court_or_authority', label: 'Court / Forum / Authority', placeholder: 'e.g. District Court, NCDRC' },
+      { key: 'judge_or_bench', label: 'Judge / Bench / Court Room', placeholder: 'e.g. Court Room 12' },
+      { key: 'parties', label: 'Petitioner vs Respondent', placeholder: 'e.g. Self vs ABC Builders' },
+      {
+        key: 'case_stage',
+        label: 'Current Stage / Status',
+        type: 'select',
+        options: [
+          'Notice / Reply Pending',
+          'Filing / Admission',
+          'Summons / Service',
+          'Written Statement / Pleadings',
+          'Evidence / Cross-Examination',
+          'Arguments',
+          'Reserved for Order / Judgment',
+          'Disposed / Closed',
+          'Appeal',
+        ],
+      },
+      { key: 'advocate_name', label: 'Advocate / Lawyer Name', placeholder: 'e.g. Adv. R. Mehta' },
+      { key: 'advocate_contact', label: 'Advocate Phone / Email', placeholder: 'Contact number or email' },
+      { key: 'last_order_summary', label: 'Last Order / Hearing Summary', placeholder: 'Brief summary of last order' },
+      { key: 'action_required', label: 'Action Required Before Hearing', placeholder: 'e.g. Submit affidavit / documents' },
     ],
   },
   {

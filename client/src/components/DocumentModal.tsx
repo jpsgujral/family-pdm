@@ -114,7 +114,7 @@ export function DocumentModal({
       setTitle(nextSchema.defaultTitle);
     }
     if (!editingDoc) {
-      setReminderDaysBefore(30);
+      setReminderDaysBefore(nextSchema.defaultReminderDays ?? 30);
     }
   };
 
@@ -199,7 +199,7 @@ export function DocumentModal({
               <div>
                 <p className="text-xs font-bold text-indigo-950">Scan &amp; Autofill with Gemini AI</p>
                 <p className="text-[11px] text-indigo-700">
-                  Upload a photo or PDF (Passport, Licence, Policy, Doctor&apos;s Prescription) to autofill fields.
+                  Upload a photo or PDF (Passport, Licence, Policy, Prescription, Court Notice) to autofill fields.
                 </p>
               </div>
             </div>
@@ -286,7 +286,9 @@ export function DocumentModal({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Issue / Start Date</label>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                {schema.issueLabel || 'Issue / Start Date'}
+              </label>
               <input
                 type="date"
                 value={issueDate}
@@ -297,7 +299,7 @@ export function DocumentModal({
 
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
-                {schema.hasExpiry ? 'Expiry / Renewal Date' : 'Expiry Date (Optional)'}
+                {schema.expiryLabel || (schema.hasExpiry ? 'Expiry / Renewal Date' : 'Expiry Date (Optional)')}
               </label>
               <input
                 type="date"

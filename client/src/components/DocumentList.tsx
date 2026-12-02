@@ -26,6 +26,7 @@ const CATEGORY_COLOR_STYLES: Record<string, { badge: string; border: string }> =
   sky: { badge: 'bg-sky-100 text-sky-800', border: 'border-l-4 border-l-sky-500' },
   rose: { badge: 'bg-rose-100 text-rose-800', border: 'border-l-4 border-l-rose-500' },
   cyan: { badge: 'bg-cyan-100 text-cyan-800', border: 'border-l-4 border-l-cyan-500' },
+  purple: { badge: 'bg-purple-100 text-purple-800', border: 'border-l-4 border-l-purple-500' },
   slate: { badge: 'bg-slate-200 text-slate-800', border: 'border-l-4 border-l-slate-500' },
 };
 
