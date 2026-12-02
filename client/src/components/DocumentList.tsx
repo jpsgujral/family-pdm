@@ -46,7 +46,7 @@ export function DocumentList({ documents, members, onSelectDocument, onAddDocume
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [memberFilter, setMemberFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState<'all' | 'expiring' | 'expired' | 'valid'>('all');
-  const [collapsedMembers, setCollapsedMembers] = useState<Record<number, boolean>>({});
+  const [expandedMembers, setExpandedMembers] = useState<Record<number, boolean>>({});
 
   const filtered = useMemo(() => {
     return documents.filter((doc) => {
@@ -111,15 +111,15 @@ export function DocumentList({ documents, members, onSelectDocument, onAddDocume
   }, [filtered]);
 
   const toggleMember = (memberId: number) => {
-    setCollapsedMembers((prev) => ({ ...prev, [memberId]: !prev[memberId] }));
+    setExpandedMembers((prev) => ({ ...prev, [memberId]: !prev[memberId] }));
   };
 
-  const expandAll = () => setCollapsedMembers({});
-  const collapseAll = () => {
+  const expandAll = () => {
     const next: Record<number, boolean> = {};
     for (const g of groupedByMember) next[g.memberId] = true;
-    setCollapsedMembers(next);
+    setExpandedMembers(next);
   };
+  const collapseAll = () => setExpandedMembers({});
 
   return (
     <div className="space-y-4">
@@ -221,7 +221,7 @@ export function DocumentList({ documents, members, onSelectDocument, onAddDocume
       ) : (
         <div className="space-y-4">
           {groupedByMember.map((group) => {
-            const isCollapsed = Boolean(collapsedMembers[group.memberId]);
+            const isCollapsed = !expandedMembers[group.memberId];
             return (
               <div
                 key={group.memberId}
