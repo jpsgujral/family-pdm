@@ -89,11 +89,11 @@ export function DocumentDetailModal({ doc, onClose, onEdit, onUpdated }: Documen
               <p className="font-semibold font-mono text-slate-900">{doc.document_number || '—'}</p>
             </div>
             <div>
-              <p className="text-xs text-slate-500">Issue Date</p>
+              <p className="text-xs text-slate-500">{schema.issueLabel || 'Issue Date'}</p>
               <p className="font-medium text-slate-800">{doc.issue_date || '—'}</p>
             </div>
             <div>
-              <p className="text-xs text-slate-500">Expiry / Renewal Date</p>
+              <p className="text-xs text-slate-500">{schema.expiryLabel || 'Expiry / Renewal Date'}</p>
               <p className="font-semibold text-slate-900 flex items-center gap-1.5">
                 <Calendar className="w-3.5 h-3.5 text-slate-400" />
                 {doc.expiry_date || 'No expiry'}

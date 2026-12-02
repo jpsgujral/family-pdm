@@ -60,6 +60,8 @@ Rules:
   }
 - Convert all dates to YYYY-MM-DD format.
 - Never guess or invent values that are not visible in the document; leave missing fields as empty string "".
+- IMPORTANT for "bank_account": Do NOT set "expiry_date" from a cheque date, cheque 3-month validity, or bank statement period. Leave "expiry_date" as "" unless an explicit KYC renewal due date is printed.
+- IMPORTANT for "national_id" and permanent "company_legal" docs (PAN, TAN, GST Certificate, Incorporation Certificate): Leave "expiry_date" as "" unless an explicit expiry/renewal date is printed on the document.
 - For medical prescriptions, extract the doctor name, hospital/clinic, diagnosis/symptoms, and list of prescribed medicines with dosage in "medicines".`;
 
   const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(
