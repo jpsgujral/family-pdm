@@ -77,6 +77,32 @@ function VaultApp() {
     };
   }, [user, refreshData]);
 
+  useEffect(() => {
+    const handlePopState = (e: PopStateEvent) => {
+      if (showDocModal) {
+        setShowDocModal(false);
+        return;
+      }
+      if (selectedDoc) {
+        setSelectedDoc(null);
+        return;
+      }
+      const tabFromState = (e.state as { tab?: NavTab } | null)?.tab;
+      setActiveTab(tabFromState || 'dashboard');
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, [showDocModal, selectedDoc]);
+
+  const navigateToTab = useCallback(
+    (nextTab: NavTab) => {
+      if (nextTab === activeTab) return;
+      window.history.pushState({ tab: nextTab }, '');
+      setActiveTab(nextTab);
+    },
+    [activeTab]
+  );
+
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-50 text-slate-500 text-sm">
@@ -98,7 +124,7 @@ function VaultApp() {
   return (
     <Layout
       activeTab={activeTab}
-      onTabChange={setActiveTab}
+      onTabChange={navigateToTab}
       unreadCount={unreadCount}
       onAddDocument={() => openNewDocModal()}
       onRefresh={refreshData}
@@ -109,7 +135,7 @@ function VaultApp() {
           members={members}
           onQuickAddCategory={(cat) => openNewDocModal(cat)}
           onSelectDocument={(doc) => setSelectedDoc(doc)}
-          onViewAllDocuments={() => setActiveTab('documents')}
+          onViewAllDocuments={() => navigateToTab('documents')}
         />
       )}
 

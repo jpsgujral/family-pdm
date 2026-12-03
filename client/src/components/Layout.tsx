@@ -12,6 +12,7 @@ import {
   Menu,
   X,
   RefreshCw,
+  ArrowLeft,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
@@ -237,7 +238,21 @@ export function Layout({ activeTab, onTabChange, unreadCount, onAddDocument, onR
 
       {/* Full-Width Main Content */}
       <main className="flex-1 pb-8">
-        <div className="max-w-6xl mx-auto p-4 sm:p-6">{children}</div>
+        <div className="max-w-6xl mx-auto p-4 sm:p-6">
+          {activeTab !== 'dashboard' && (
+            <div className="mb-4">
+              <button
+                type="button"
+                onClick={() => handleSelectTab('dashboard')}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/60 text-slate-700 hover:text-indigo-700 text-xs font-semibold shadow-2xs transition cursor-pointer"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                Back to Home
+              </button>
+            </div>
+          )}
+          {children}
+        </div>
       </main>
     </div>
   );
