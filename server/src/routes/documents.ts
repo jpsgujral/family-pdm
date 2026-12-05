@@ -372,8 +372,9 @@ router.get('/attachments/:attachmentId', async (req, res) => {
     return;
   }
 
+  const disposition = req.query.download === '1' ? 'attachment' : 'inline';
   res.setHeader('Content-Type', att.mime_type);
-  res.setHeader('Content-Disposition', `inline; filename="${encodeURIComponent(att.original_name)}"`);
+  res.setHeader('Content-Disposition', `${disposition}; filename="${encodeURIComponent(att.original_name)}"`);
   stream.pipe(res);
 });
 

@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { X, Edit2, Trash2, Download, Calendar, Bell, FileText, RefreshCw } from 'lucide-react';
+import { Capacitor } from '@capacitor/core';
+import { X, Edit2, Trash2, Download, Calendar, Bell, FileText, RefreshCw, Eye, Loader2 } from 'lucide-react';
 import { apiFetch, buildApiUrl, getAuthToken } from '../lib/api';
-import { getCategorySchema, getDaysUntil, type PersonalDocument } from '../types';
+import { getCategorySchema, getDaysUntil, type DocumentAttachment, type PersonalDocument } from '../types';
 
 interface DocumentDetailModalProps {
   doc: PersonalDocument;
@@ -12,9 +13,58 @@ interface DocumentDetailModalProps {
 
 export function DocumentDetailModal({ doc, onClose, onEdit, onUpdated }: DocumentDetailModalProps) {
   const [busy, setBusy] = useState(false);
+  const [downloadingId, setDownloadingId] = useState<number | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<{ url: string; name: string } | null>(null);
   const schema = getCategorySchema(doc.category);
   const days = getDaysUntil(doc.expiry_date);
   const token = getAuthToken();
+
+  const handleDownloadAttachment = async (att: DocumentAttachment) => {
+    setDownloadingId(att.id);
+    const directDownloadUrl = buildApiUrl(
+      `/api/documents/attachments/${att.id}?download=1&token=${encodeURIComponent(token || '')}`
+    );
+
+    try {
+      const res = await fetch(
+        buildApiUrl(`/api/documents/attachments/${att.id}`),
+        { headers: token ? { Authorization: `Bearer ${token}` } : {} }
+      );
+      if (!res.ok) throw new Error('Download failed');
+      const blob = await res.blob();
+      const file = new File([blob], att.original_name, { type: att.mime_type || blob.type });
+
+      // On Android APK / mobile browsers, try native share sheet first (allows Save / Open in PDF viewer)
+      if (
+        (Capacitor.isNativePlatform() || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) &&
+        typeof navigator.canShare === 'function' &&
+        navigator.canShare({ files: [file] })
+      ) {
+        await navigator.share({ files: [file], title: att.original_name });
+        return;
+      }
+
+      if (Capacitor.isNativePlatform()) {
+        // Hand off to Android system browser / Download Manager
+        window.open(directDownloadUrl, '_system');
+        return;
+      }
+
+      const blobUrl = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = blobUrl;
+      a.download = att.original_name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
+    } catch {
+      // Final fallback: open system download URL
+      window.open(directDownloadUrl, Capacitor.isNativePlatform() ? '_system' : '_blank');
+    } finally {
+      setDownloadingId(null);
+    }
+  };
 
   const handleDelete = async () => {
     if (!confirm(`Delete "${doc.title}" permanently?`)) return;
@@ -172,15 +222,29 @@ export function DocumentDetailModal({ doc, onClose, onEdit, onUpdated }: Documen
                         </div>
                       </div>
                       <div className="flex items-center gap-1.5 shrink-0">
-                        <a
-                          href={url}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="p-1.5 rounded-lg text-blue-600 hover:bg-blue-100"
+                        {att.mime_type.startsWith('image/') && (
+                          <button
+                            type="button"
+                            onClick={() => setPreviewUrl({ url, name: att.original_name })}
+                            className="p-1.5 rounded-lg text-indigo-600 hover:bg-indigo-100 cursor-pointer"
+                            title="Preview image"
+                          >
+                            <Eye className="w-4 h-4" />
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => handleDownloadAttachment(att)}
+                          disabled={downloadingId === att.id}
+                          className="p-1.5 rounded-lg text-blue-600 hover:bg-blue-100 cursor-pointer disabled:opacity-50"
                           title="Open / Download"
                         >
-                          <Download className="w-4 h-4" />
-                        </a>
+                          {downloadingId === att.id ? (
+                            <Loader2 className="w-4 h-4 animate-spin" />
+                          ) : (
+                            <Download className="w-4 h-4" />
+                          )}
+                        </button>
                         <button
                           onClick={() => handleDeleteAttachment(att.id)}
                           className="p-1.5 rounded-lg text-red-500 hover:bg-red-100 cursor-pointer"
@@ -228,6 +292,30 @@ export function DocumentDetailModal({ doc, onClose, onEdit, onUpdated }: Documen
           </div>
         </div>
       </div>
+
+      {previewUrl && (
+        <div
+          className="fixed inset-0 z-[60] bg-black/85 flex flex-col items-center justify-center p-4"
+          onClick={() => setPreviewUrl(null)}
+        >
+          <div className="w-full max-w-2xl flex items-center justify-between text-white mb-3">
+            <span className="text-sm font-semibold truncate">{previewUrl.name}</span>
+            <button
+              type="button"
+              onClick={() => setPreviewUrl(null)}
+              className="p-2 rounded-lg bg-white/10 hover:bg-white/20 cursor-pointer"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+          <img
+            src={previewUrl.url}
+            alt={previewUrl.name}
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[80vh] max-w-full rounded-xl object-contain shadow-2xl"
+          />
+        </div>
+      )}
     </div>
   );
 }
