@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Capacitor } from '@capacitor/core';
+import { Browser } from '@capacitor/browser';
 import { X, Edit2, Trash2, Download, Calendar, Bell, FileText, RefreshCw, Eye, Loader2 } from 'lucide-react';
 import { apiFetch, buildApiUrl, getAuthToken } from '../lib/api';
 import { getCategorySchema, getDaysUntil, type DocumentAttachment, type PersonalDocument } from '../types';
@@ -26,28 +27,24 @@ export function DocumentDetailModal({ doc, onClose, onEdit, onUpdated }: Documen
     );
 
     try {
+      if (Capacitor.isNativePlatform()) {
+        await Browser.open({ url: directDownloadUrl });
+        return;
+      }
+
       const res = await fetch(
         buildApiUrl(`/api/documents/attachments/${att.id}`),
         { headers: token ? { Authorization: `Bearer ${token}` } : {} }
       );
       if (!res.ok) throw new Error('Download failed');
       const blob = await res.blob();
-      const file = new File([blob], att.original_name, { type: att.mime_type || blob.type });
 
-      // On Android APK / mobile browsers, try native share sheet first (allows Save / Open in PDF viewer)
-      if (
-        (Capacitor.isNativePlatform() || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) &&
-        typeof navigator.canShare === 'function' &&
-        navigator.canShare({ files: [file] })
-      ) {
-        await navigator.share({ files: [file], title: att.original_name });
-        return;
-      }
-
-      if (Capacitor.isNativePlatform()) {
-        // Hand off to Android system browser / Download Manager
-        window.open(directDownloadUrl, '_system');
-        return;
+      if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+        const file = new File([blob], att.original_name, { type: att.mime_type || blob.type });
+        if (typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: att.original_name });
+          return;
+        }
       }
 
       const blobUrl = URL.createObjectURL(blob);
@@ -59,8 +56,11 @@ export function DocumentDetailModal({ doc, onClose, onEdit, onUpdated }: Documen
       a.remove();
       setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
     } catch {
-      // Final fallback: open system download URL
-      window.open(directDownloadUrl, Capacitor.isNativePlatform() ? '_system' : '_blank');
+      if (Capacitor.isNativePlatform()) {
+        await Browser.open({ url: directDownloadUrl });
+      } else {
+        window.open(directDownloadUrl, '_blank');
+      }
     } finally {
       setDownloadingId(null);
     }
