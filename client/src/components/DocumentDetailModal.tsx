@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { Capacitor } from '@capacitor/core';
-import { Browser } from '@capacitor/browser';
 import { X, Edit2, Trash2, Download, Calendar, Bell, FileText, RefreshCw, Eye, Loader2 } from 'lucide-react';
 import { apiFetch, buildApiUrl, getAuthToken } from '../lib/api';
 import { getCategorySchema, getDaysUntil, type DocumentAttachment, type PersonalDocument } from '../types';
@@ -28,7 +27,7 @@ export function DocumentDetailModal({ doc, onClose, onEdit, onUpdated }: Documen
 
     try {
       if (Capacitor.isNativePlatform()) {
-        await Browser.open({ url: directDownloadUrl });
+        window.location.href = directDownloadUrl;
         return;
       }
 
@@ -57,7 +56,7 @@ export function DocumentDetailModal({ doc, onClose, onEdit, onUpdated }: Documen
       setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
     } catch {
       if (Capacitor.isNativePlatform()) {
-        await Browser.open({ url: directDownloadUrl });
+        window.location.href = directDownloadUrl;
       } else {
         window.open(directDownloadUrl, '_blank');
       }

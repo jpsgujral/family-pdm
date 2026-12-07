@@ -356,8 +356,8 @@ router.post('/:id/attachments', upload.array('files', 10), async (req, res) => {
 
 router.get('/attachments/:attachmentId', async (req, res) => {
   const attachmentId = Number(req.params.attachmentId);
-  const att = await dbGet<{ original_name: string; stored_name: string; mime_type: string }>(
-    'SELECT * FROM document_attachments WHERE id = ?',
+  const att = await dbGet<{ original_name: string; stored_name: string; mime_type: string; size_bytes: number }>(
+    'SELECT original_name, stored_name, mime_type, size_bytes FROM document_attachments WHERE id = ?',
     [attachmentId]
   );
 
@@ -373,8 +373,15 @@ router.get('/attachments/:attachmentId', async (req, res) => {
   }
 
   const disposition = req.query.download === '1' ? 'attachment' : 'inline';
-  res.setHeader('Content-Type', att.mime_type);
-  res.setHeader('Content-Disposition', `${disposition}; filename="${encodeURIComponent(att.original_name)}"`);
+  const safeName = att.original_name.replace(/["\\]/g, '');
+  res.setHeader('Content-Type', att.mime_type || 'application/octet-stream');
+  if (att.size_bytes > 0) {
+    res.setHeader('Content-Length', String(att.size_bytes));
+  }
+  res.setHeader(
+    'Content-Disposition',
+    `${disposition}; filename="${safeName}"; filename*=UTF-8''${encodeURIComponent(att.original_name)}`
+  );
   stream.pipe(res);
 });
 
